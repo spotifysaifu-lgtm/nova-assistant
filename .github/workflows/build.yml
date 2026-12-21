@@ -1,5 +1,5 @@
 
-name: Build NOVA Debug APK
+name: NOVA AI v16 - Android Build
 
 on:
   push:
@@ -12,16 +12,16 @@ permissions:
   contents: read
 
 jobs:
-  build-apk:
-    name: Build NOVA
+  build:
+    name: Build NOVA Debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
+      - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,22 +30,31 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Accept Android SDK licenses
+        shell: bash
         run: |
+          yes | sdkmanager --licenses || true
+
+      - name: Install Android SDK 35
+        shell: bash
+        run: |
+          sdkmanager --install "platform-tools"
           sdkmanager --install "platforms;android-35"
           sdkmanager --install "build-tools;35.0.0"
 
-      - name: Verify SDK
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Verify build environment
         run: |
-          sdkmanager --list_installed
           java -version
-          echo "Android SDK: $ANDROID_HOME"
+          gradle --version
+          sdkmanager --list_installed
 
-      - name: Make Gradle executable
-        run: chmod +x ./gradlew
-
-      - name: Build NOVA Debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Build NOVA APK
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload NOVA APK
         uses: actions/upload-artifact@v4
