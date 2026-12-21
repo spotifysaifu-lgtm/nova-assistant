@@ -1,0 +1,71 @@
+name: Build NOVA Debug APK
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Setup Java JDK 17
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      # Setup Android SDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 35
+          ndk-level: 25
+          gradle-download-kernel: false
+          components: |
+            - tools
+            - platform-tools
+            - build-tools;35.0.0
+
+      # Accept Android licenses
+      - name: Accept licenses
+        run: |
+          yes | sdkmanager --licenses
+          echo "Licenses accepted"
+
+      # Grant permissions for Gradle
+      - name: Grant storage permissions
+        run: |
+          chmod -R 777 ${{ runner.temp }}
+          chmod -R 777 /tmp
+
+      # Build debug APK with Gradle
+      - name: Build debug APK
+        run: |
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      # Upload APK as artifact
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      # Optional: Upload mapping file for crash reports
+      - name: Upload mapping file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mapping
+          path: app/build/outputs/mapping/debug/app-debug-mapping.txt
+          retention-days: 30

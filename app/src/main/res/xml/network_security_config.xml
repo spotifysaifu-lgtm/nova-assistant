@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Debug: allow cleartext for debug builds -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates android="system"/>
+            <certificates user="debug"/>
+        </trust-anchors>
+    </base-config>
+    <!-- Release: only trusted networks -->
+    <domain-config>
+        <domain includeSubdomains="true">api.anthropic.ai</domain>
+        <domain includeSubdomains="true">api.openai.com</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Dark background -->
+    <item android:color="#000000" android:gravity="fill"/>
+    <!-- Liquid crystal overlay with gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="45"
+                android:startColor="#1A1A2E"
+                android:endColor="#16213E"
+                android:type="linear"/>
+        </shape>
+    </item>
+    <!-- Subtle grid pattern for liquid crystal effect -->
+    <item android:alpha="0.03">
+        <bitmap
+            android:src="@drawable/ic_launcher_foreground"
+            android:antialias="true"
+            android:filter="false"/>
+    </item>
+</layer-list>
